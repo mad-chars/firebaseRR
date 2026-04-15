@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba Firebase Auth con Google</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 20px;
+        line-height: 1.6;
+      }
+      button {
+        margin-right: 10px;
+        padding: 10px 16px;
+        cursor: pointer;
+      }
+      .panel {
+        margin-top: 20px;
+        padding: 16px;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        background: #f7f7f7;
+        white-space: pre-wrap;
+      }
+    </style>
+</head>
+<body>
+    <h1>Prueba de autenticación con Google y Firebase</h1>
+    <p>Esta página permite iniciar sesión con Google y mostrar los datos básicos del usuario autenticado.</p>
+
+    <button id="btnLogin">Iniciar sesión con Google</button>
+    <button id="btnLogout">Cerrar sesión</button>
+
+    <div class="panel" id="salida">Aún no hay sesión iniciada.</div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+      import {
+        getAuth,
+        GoogleAuthProvider,
+        signInWithPopup,
+        onAuthStateChanged,
+        signOut
+      } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBBu42GXyQMnQfu4zjTcGIu3VABtesIh6U",
+        authDomain: "madchars-2b0c1.firebaseapp.com",
+        projectId: "madchars-2b0c1",
+        storageBucket: "madchars-2b0c1.firebasestorage.app",
+        messagingSenderId: "668688953840",
+        appId: "1:668688953840:web:f5c5a95e3c1dd8d796ad35"
+    };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const provider = new GoogleAuthProvider();
+
+      const btnLogin = document.getElementById('btnLogin');
+      const btnLogout = document.getElementById('btnLogout');
+      const salida = document.getElementById('salida');
+
+      btnLogin.addEventListener("click", async () => {
+        try {
+          const result = await signInWithPopup(auth, provider);
+          const user = result.user;
+
+          salida.textContent =
+  `Sesión iniciada correctamente
+
+  Nombre: ${user.displayName}
+  Email: ${user.email}
+  UID: ${user.uid}
+  Proveedor: ${user.providerData[0]?.providerId}`;
+        } catch (error) {
+          salida.textContent =
+  `Error al iniciar sesión:
+  ${error.message}`;
+        }
+      });
+
+      btnLogout.addEventListener("click", async () => {
+        await signOut(auth);
+        salida.textContent = "Sesión cerrada.";
+      });
+
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          salida.textContent =
+    `Sesión activa
+
+    Nombre: ${user.displayName}
+    Email: ${user.email}
+    UID: ${user.uid}`
+        } else {
+          salida.textContent = "No hay sesión activa.";
+        }
+      });
+    </script>
+</body>
+</html>
